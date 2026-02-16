@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>О нас</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* ===== ОСНОВНЫЕ СТИЛИ ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #ffffff;
+            color: #333333;
+            font-family: Arial, sans-serif;
+            transition: background-color 0.3s ease, color 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* ===== ТЕМНАЯ ТЕМА ===== */
+        body.dark-theme {
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+        }
+
+        /* Шапка в темной теме */
+        body.dark-theme .header-inner {
+            background-color: #2d2d2d;
+            border-bottom: 1px solid #444;
+        }
+
+        body.dark-theme .header-block a {
+            color: #e0e0e0;
+        }
+
+        body.dark-theme .header-block a:hover {
+            color: #ffc107;
+        }
+
+        /* Контент в темной теме */
+        body.dark-theme .about-page {
+            background-color: #1a1a1a;
+        }
+
+        /* Футер в темной теме */
+        body.dark-theme .footer {
+            background-color: #222 !important;
+            border-top: 1px solid #444;
+            color: #e0e0e0;
+        }
+
+        /* Изображения в темной теме */
+        body.dark-theme .about-images img {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+        }
+
+        /* ===== ШАПКА ===== */
+        .header-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 80px;
+            padding: 0 15px;
+            background-color: #f8f9fa;
+            transition: background-color 0.3s ease;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .header-block {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .header-block a {
+            text-decoration: none;
+            color: #333333;
+            transition: color 0.3s ease;
+        }
+
+        .header-block a:hover {
+            color: #007bff;
+        }
+
+        /* ===== КНОПКА ТЕМЫ ===== */
+        .theme-toggle {
+            background: transparent;
+            border: 2px solid #007bff;
+            color: #007bff;
+            font-size: 1.2rem;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 10px;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+        .theme-toggle:hover {
+            background: #007bff;
+            color: white;
+        }
+
+        body.dark-theme .theme-toggle {
+            border-color: #ffc107;
+            color: #ffc107;
+        }
+
+        body.dark-theme .theme-toggle:hover {
+            background: #ffc107;
+            color: #1a1a1a;
+        }
+
+        /* ===== СТРАНИЦА О НАС ===== */
+        .about-page {
+            padding: 5rem 15px;
+            text-align: center;
+            background-color: #ffffff;
+            transition: background-color 0.3s ease;
+            flex: 1 0 auto;
+        }
+
+        .about-page h1 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: inherit;
+        }
+
+        .about-page p {
+            max-width: 700px;
+            margin: 0 auto;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: inherit;
+        }
+
+        .about-images {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 3rem;
+        }
+
+        .about-images img {
+            max-width: 300px;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .about-images img:hover {
+            transform: scale(1.05);
+        }
+
+        /* ===== ФУТЕР ===== */
+        .footer {
+            background-color: #343a40;
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            transition: background-color 0.3s ease;
+            border-top: 1px solid #555;
+            width: 100%;
+            flex-shrink: 0;
+            margin-top: auto;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+            width: 100%;
+        }
+
+        /* ===== АДАПТАЦИЯ ===== */
+        @media (max-width: 960px) {
+            .header-inner {
+                flex-direction: column;
+                height: auto;
+                gap: 10px;
+                padding: 15px;
+            }
+
+            .header-block {
+                font-size: 1.3rem;
+            }
+
+            .theme-toggle {
+                margin: 10px 0 0 0;
+            }
+
+            .about-images {
+                gap: 20px;
+            }
+
+            .about-images img {
+                max-width: 250px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .about-page {
+                padding: 3rem 15px;
+            }
+
+            .about-page h1 {
+                font-size: 1.8rem;
+            }
+
+            .about-page p {
+                font-size: 1rem;
+                padding: 0 10px;
+            }
+
+            .footer {
+                padding: 1.5rem 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header-block {
+                font-size: 1.1rem;
+            }
+
+            .about-images {
+                gap: 15px;
+            }
+
+            .about-images img {
+                max-width: 200px;
+            }
+
+            .footer {
+                padding: 1rem 0;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Мгновенное применение темы ДО загрузки страницы -->
+<script>
+    (function() {
+        try {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-theme');
+            }
+        } catch (e) {}
+    })();
+</script>
+
+<header class="header">
+    <div class="container header-inner">
+        <div class="header-block">
+            <a href="index.html">Главная</a>
+        </div>
+
+        <div class="header-block">
+            <a href="about.html">О нас</a>
+        </div>
+
+        <div class="header-block">
+            <a href="features.html">Услуги</a>
+        </div>
+
+        <div class="header-block">
+            <a href="contacts.html">Контакты</a>
+        </div>
+
+        <button class="theme-toggle" id="themeToggle" title="Переключить тему">🌙</button>
+    </div>
+</header>
+
+<main class="about-page">
+    <div class="container">
+        <h1>О нас</h1>
+        <p>Мы специализируемся на сборке персональных компьютеров под ваши задачи. 
+           Индивидуальная сборка для игр, офиса и работы с графикой. 
+           Гарантия качества и поддержка после покупки.</p>
+
+        <div class="about-images">
+            <img src="img/assembly2.png" alt="Сборка ПК">
+            <img src="img/workstation.png" alt="Рабочее место">
+            <img src="img/team.png" alt="Команда специалистов">
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="container"></div>
+</footer>
+
+<script>
+    function initTheme() {
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('dark-theme');
+            if (body.classList.contains('dark-theme')) {
+                themeToggle.textContent = '☀️';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                themeToggle.textContent = '🌙';
+                localStorage.setItem('theme', 'light');
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', initTheme);
+</script>
+
+</body>
+</html>

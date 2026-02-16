@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+<title>Конфигуратор ПК</title>
+<style>
+  /* Базовые стили (светлая тема - по умолчанию) */
+  * {
+    box-sizing: border-box;
+    transition: background-color 0.3s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+  
+  body { 
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; 
+    text-align: center; 
+    margin:0; 
+    background:#f5f5f5;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 15px;
+  }
+  
+  /* Шапка */
+  .header-inner { 
+    display:flex; 
+    justify-content:space-between; 
+    align-items:center; 
+    height:70px; 
+    background:#f8f9fa; 
+    padding:0 15px; 
+    box-shadow:0 2px 5px rgba(0,0,0,0.1);
+  }
+  
+  .header-block { 
+    flex:1; 
+    text-align:center; 
+    font-weight:bold; 
+    font-size:1.2rem; 
+  }
+  
+  @media (min-width: 768px) {
+    .header-block { 
+      font-size:1.5rem; 
+    }
+  }
+  
+  .header-block a { 
+    text-decoration:none; 
+    color:#333; 
+  }
+  
+  /* Кнопка переключения темы */
+  .theme-toggle {
+    background: transparent;
+    border: 2px solid #007bff;
+    color: #007bff;
+    font-size: 1.2rem;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 10px;
+    transition: all 0.3s;
+  }
+  
+  .theme-toggle:hover {
+    background: #007bff;
+    color: white;
+  }
+  
+  /* Заголовки */
+  h1 { 
+    margin-top: 1.5rem; 
+    font-size: 1.8rem;
+  }
+  
+  @media (max-width: 480px) {
+    h1 { 
+      font-size: 1.5rem; 
+    }
+  }
+  
+  /* Шаги - адаптивные */
+  .steps {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 1.5rem 0;
+    flex-wrap: wrap;
+    padding: 0 10px;
+  }
+  
+  .step {
+    padding: 0.6rem 1rem;
+    background: #e9ecef;
+    color: #495057;
+    border-radius: 30px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s;
+    border: 2px solid transparent;
+    font-size: 0.9rem;
+    flex: 0 1 auto;
+  }
+  
+  @media (min-width: 768px) {
+    .step {
+      padding: 0.8rem 1.5rem;
+      font-size: 1rem;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .step {
+      padding: 0.5rem 0.8rem;
+      font-size: 0.8rem;
+    }
+  }
+  
+  .step:hover:not(.disabled) {
+    background: #dee2e6;
+  }
+  
+  .step.active {
+    background: #007bff;
+    color: white;
+    border-color: #0056b3;
+  }
+  
+  .step.completed {
+    background: #28a745;
+    color: white;
+  }
+  
+  .step.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+  
+  /* Кнопки опций */
+  .options { 
+    display:flex; 
+    justify-content:center; 
+    gap:0.8rem; 
+    margin:1rem 0; 
+    flex-wrap:wrap; 
+    padding: 0 10px;
+  }
+  
+  .option-btn { 
+    padding:0.8rem 1.2rem; 
+    background:#007bff; 
+    color:white; 
+    border:none; 
+    border-radius:8px; 
+    cursor:pointer; 
+    font-size: 0.95rem;
+    flex: 0 1 auto;
+  }
+  
+  @media (min-width: 768px) {
+    .option-btn { 
+      padding:1rem 2rem; 
+      font-size: 1rem;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .option-btn { 
+      padding:0.7rem 1rem; 
+      font-size: 0.9rem;
+      width: calc(50% - 0.8rem);
+    }
+  }
+  
+  .option-btn:hover { 
+    background:#0056b3; 
+  }
+  
+  .option-btn.selected { 
+    background:#ffc107; 
+    color:#000; 
+  }
+  
+  .option-btn.active { 
+    background:#28a745; 
+    color:white; 
+  }
+  
+  .option-btn.inactive { 
+    background:#6c757d; 
+    color:white; 
+    cursor:not-allowed; 
+    opacity:0.6; 
+  }
+  
+  /* Списки компонентов */
+  .processor-list { 
+    margin-top:1rem; 
+    max-height:400px; 
+    overflow-y:auto; 
+    padding: 0 10px;
+  }
+  
+  .processor-btn { 
+    display:block; 
+    margin:0.5rem auto; 
+    padding:0.8rem 1.2rem; 
+    background:#28a745; 
+    color:white; 
+    border:none; 
+    border-radius:8px; 
+    cursor:pointer; 
+    width:100%; 
+    max-width:400px; 
+    text-align:left; 
+    font-size: 0.95rem;
+    transition: background 0.3s;
+  }
+  
+  @media (min-width: 768px) {
+    .processor-btn { 
+      width:380px; 
+    }
+  }
+  
+  .processor-btn:hover { 
+    background:#218838; 
+  }
+  
+  .processor-btn.selected { 
+    background:#ffc107; 
+    color:#000; 
+  }
+  
+  .cooler-btn, .gpu-btn, .ram-btn, .storage-btn, .case-fan-btn { 
+    display:block; 
+    margin:0.5rem auto; 
+    padding:0.8rem 1.2rem; 
+    background:#17a2b8; 
+    color:white; 
+    border:none; 
+    border-radius:8px; 
+    cursor:pointer; 
+    width:100%; 
+    max-width:420px; 
+    text-align:left; 
+    font-size: 0.95rem;
+    transition: background 0.3s;
+  }
+  
+  @media (min-width: 768px) {
+    .cooler-btn, .gpu-btn, .ram-btn, .storage-btn, .case-fan-btn { 
+      width:380px; 
+    }
+  }
+  
+  .cooler-btn:hover, .gpu-btn:hover, .ram-btn:hover, .storage-btn:hover, .case-fan-btn:hover { 
+    background:#138496; 
+  }
+  
+  .cooler-btn.selected, .gpu-btn.selected, .ram-btn.selected, .storage-btn.selected, .case-fan-btn.selected { 
+    background:#ffc107; 
+    color:#000; 
+  }
+  
+  .cooler-btn.disabled, .gpu-btn.disabled, .ram-btn.disabled, .storage-btn.disabled, .case-fan-btn.disabled { 
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+  
+  /* Бейджи */
+  .chipset-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    margin-left: 8px;
+    font-weight: normal;
+    white-space: nowrap;
+  }
+  
+  /* Кнопки сокетов */
+  .socket-btn { 
+    margin:0.5rem; 
+    padding:0.5rem 1rem; 
+    background:#17a2b8; 
+    color:white; 
+    border:none; 
+    border-radius:6px; 
+    cursor:pointer; 
+    font-size: 0.95rem;
+  }
+  
+  .socket-btn:hover { 
+    background:#138496; 
+  }
+  
+  .socket-btn.selected { 
+    background:#ffc107; 
+    color:#000; 
+  }
+  
+  .socket-btn.compatible { 
+    background: #28a745; 
+  }
+  
+  /* Информация о выбранном компоненте */
+  .selection-info { 
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding:20px; 
+    border-radius:12px; 
+    margin:20px auto; 
+    max-width:500px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  }
+  
+  @media (max-width: 480px) {
+    .selection-info { 
+      padding:15px; 
+      margin:15px 10px; 
+    }
+  }
+  
+  .compatibility-info {
+    background: rgba(255,255,255,0.2);
+    padding: 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+    font-size: 1.1rem;
+    border-left: 4px solid #ffc107;
+    word-break: break-word;
+  }
+  
+  @media (max-width: 480px) {
+    .compatibility-info {
+      font-size: 1rem;
+      padding: 12px;
+    }
+  }
+  
+  .reset-btn { 
+    background:#dc3545; 
+    color:white; 
+    border:none; 
+    border-radius:8px; 
+    padding:10px 20px; 
+    cursor:pointer; 
+    margin:10px;
+    font-size: 1rem;
+    transition: background 0.3s;
+    width: auto;
+  }
+  
+  .reset-btn:hover { 
+    background:#c82333; 
+  }
+  
+  .hidden { 
+    display: none; 
+  }
+  
+  .section { 
+    margin:20px 10px; 
+    padding:15px; 
+    border:1px solid #dee2e6; 
+    border-radius:8px; 
+    background: white; 
+  }
+  
+  @media (min-width: 768px) {
+    .section { 
+      margin:20px 0; 
+      padding:15px; 
+    }
+  }
+  
+  .model-name {
+    font-weight: bold;
+    font-size: 0.95rem;
+    flex: 1;
+    word-break: break-word;
+  }
+  
+  .motherboard-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    gap: 10px;
+  }
+  
+  .chipset-b {
+    background: #87ceeb !important;
+    color: #000 !important;
+  }
+  
+  .chipset-x {
+    background: #ffd700 !important;
+    color: #000 !important;
+  }
+  
+  .chipset-a {
+    background: #98fb98 !important;
+    color: #000 !important;
+  }
+  
+  .cooler-specs, .gpu-specs, .ram-specs, .storage-specs, .case-fan-specs {
+    font-size: 0.9rem;
+    margin-top: 5px;
+    color: rgba(255,255,255,0.9);
+  }
+  
+  .cooler-name, .gpu-name, .ram-name, .storage-name, .case-fan-name {
+    font-weight: bold;
+    font-size: 1rem;
+    word-break: break-word;
+  }
+  
+  .tdp-badge, .power-badge, .ram-badge, .storage-badge, .case-fan-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    background: #ffc107;
+    color: #000;
+    font-size: 0.8rem;
+    font-weight: bold;
+    margin-left: 8px;
+    white-space: nowrap;
+  }
+  
+  .gpu-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-right: 12px;
+    font-size: 0.9rem;
+  }
+  
+  .gpu-specs-compact {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    gap: 8px;
+    color: rgba(255,255,255,0.9);
+    font-size: 0.9rem;
+  }
+  
+  .total-power {
+    background: linear-gradient(135deg, #ff416c, #ff4b2b);
+    color: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 20px auto;
+    max-width: 500px;
+    font-size: 1.5rem;
+    font-weight: bold;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  }
+  
+  @media (max-width: 480px) {
+    .total-power {
+      font-size: 1.2rem;
+      padding: 15px;
+      margin: 15px 10px;
+    }
+  }
+  
+  /* Стили для выбора количества */
+  .quantity-selector {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin: 1rem 0;
+  }
+  
+  .quantity-btn {
+    padding: 0.5rem 1rem;
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.2rem;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  @media (max-width: 480px) {
+    .quantity-btn {
+      width: 45px;
+      height: 45px;
+      font-size: 1.1rem;
+    }
+  }
+  
+  .quantity-btn:hover {
+    background: #0056b3;
+  }
+  
+  .quantity-value {
+    font-size: 1.5rem;
+    font-weight: bold;
+    min-width: 60px;
+  }
+  
+  @media (max-width: 480px) {
+    .quantity-value {
+      font-size: 1.3rem;
+      min-width: 50px;
+    }
+  }
+  
+  /* Спецификации процессора */
+  .freq-spec {
+    display: flex;
+    justify-content: space-between;
+    margin: 5px 0;
+    font-size: 0.95rem;
+  }
+  
+  .freq-label {
+    color: rgba(255,255,255,0.8);
+  }
+  
+  .freq-value {
+    font-weight: bold;
+    color: #ffc107;
+  }
+  
+  /* Адаптивные кнопки */
+  .action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 15px;
+  }
+  
+  .action-buttons button {
+    flex: 1 1 auto;
+    min-width: 120px;
+  }
+  
+  @media (max-width: 480px) {
+    .action-buttons button {
+      width: 100%;
+    }
+  }
+  
+  /* Предупреждение о несовместимости */
+  .warning-message {
+    background: #ffc107;
+    color: #000;
+    padding: 10px;
+    border-radius: 8px;
+    margin: 10px 0;
+    font-weight: bold;
+  }
+  
+  /* ===== ТЕМНАЯ ТЕМА ===== */
+  body.dark-theme {
+    background: #1a1a1a;
+    color: #e0e0e0;
+  }
+  
+  body.dark-theme .header-inner {
+    background: #2d2d2d;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+  }
+  
+  body.dark-theme .header-block a {
+    color: #e0e0e0;
+  }
+  
+  body.dark-theme .theme-toggle {
+    border-color: #ffc107;
+    color: #ffc107;
+  }
+  
+  body.dark-theme .theme-toggle:hover {
+    background: #ffc107;
+    color: #1a1a1a;
+  }
+  
+  body.dark-theme .step {
+    background: #333;
+    color: #ccc;
+  }
+  
+  body.dark-theme .step.active {
+    background: #007bff;
+    color: white;
+  }
+  
+  body.dark-theme .step.completed {
+    background: #28a745;
+    color: white;
+  }
+  
+  body.dark-theme .section {
+    background: #2d2d2d;
+    border-color: #444;
+  }
+  
+  body.dark-theme .option-btn {
+    background: #0d6efd;
+  }
+  
+  body.dark-theme .option-btn.inactive {
+    background: #495057;
+  }
+  
+  body.dark-theme .processor-btn,
+  body.dark-theme .cooler-btn,
+  body.dark-theme .gpu-btn,
+  body.dark-theme .ram-btn,
+  body.dark-theme .storage-btn,
+  body.dark-theme .case-fan-btn {
+    background: #375a7f;
+  }
+  
+  body.dark-theme .processor-btn:hover,
+  body.dark-theme .cooler-btn:hover,
+  body.dark-theme .gpu-btn:hover,
+  body.dark-theme .ram-btn:hover,
+  body.dark-theme .storage-btn:hover,
+  body.dark-theme .case-fan-btn:hover {
+    background: #2c4b6b;
+  }
+  
+  body.dark-theme .socket-btn {
+    background: #375a7f;
+  }
+  
+  body.dark-theme .socket-btn.compatible {
+    background: #28a745;
+  }
+  
+  body.dark-theme .selection-info {
+    background: linear-gradient(135deg, #4a4a8a 0%, #5a3d8a 100%);
+  }
+  
+  body.dark-theme .total-power {
+    background: linear-gradient(135deg, #a12b2b, #b33a1a);
+  }
+  
+  body.dark-theme .reset-btn {
+    background: #a12b2b;
+  }
+  
+  body.dark-theme .reset-btn:hover {
+    background: #822222;
+  }
+  
+  body.dark-theme .quantity-btn {
+    background: #0d6efd;
+  }
+  
+  body.dark-theme .chipset-badge {
+    background: rgba(0,0,0,0.3);
+  }
+  
+  body.dark-theme .chipset-b {
+    background: #4a7b9a !important;
+    color: white !important;
+  }
+  
+  body.dark-theme .chipset-x {
+    background: #b8860b !important;
+    color: white !important;
+  }
+  
+  body.dark-theme .chipset-a {
+    background: #2e7d32 !important;
+    color: white !important;
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="container header-inner">
+      <div class="header-block"><a href="index.html">Главная</a></div>
+      <div class="header-block logo"><a href="about.html">О нас</a></div>
+      <div class="header-block"><a href="features.html">Услуги</a></div>
+      <div class="header-block"><a href="contacts.html">Контакты</a></div>
+      <button class="theme-toggle" id="themeToggle" title="Переключить тему">🌙</button>
+  </div>
+</header>
+
+<!-- Шаги выбора -->
+<div class="steps" id="step-indicator">
+  <div class="step active" onclick="goToStep(1)">1. Материнская плата</div>
+  <div class="step disabled" onclick="goToStep(2)">2. Процессор</div>
+  <div class="step disabled" onclick="goToStep(3)">3. Видеокарта</div>
+  <div class="step disabled" onclick="goToStep(4)">4. Кулер CPU</div>
+  <div class="step disabled" onclick="goToStep(5)">5. Оперативная память</div>
+  <div class="step disabled" onclick="goToStep(6)">6. Накопитель</div>
+  <div class="step disabled" onclick="goToStep(7)">7. Корпусные кулеры</div>
+</div>
+
+<!-- Секция выбора материнской платы (ШАГ 1) -->
+<div class="section" id="motherboard-section">
+  <h1>Шаг 1: Материнская плата</h1>
+  <div class="options">
+    <button class="option-btn" onclick="showMotherboardsByBrand('AMD', this)">AMD (AM4/AM5)</button>
+    <button class="option-btn" onclick="showMotherboardsByBrand('Intel', this)">Intel (LGA1700)</button>
+  </div>
+  <div id="mobo-list" class="processor-list"></div>
+  <div id="selected-mobo-info" class="selection-info hidden">
+    <h2>✅ Выбрана материнская плата:</h2>
+    <p style="font-size: 1.3rem; margin: 10px 0;" id="selected-mobo-name"></p>
+    <div class="compatibility-info">
+      <strong>🔌 Сокет:</strong> <span id="selected-socket"></span><br>
+      <strong>💿 Чипсет:</strong> <span id="selected-chipset"></span>
+    </div>
+    <div class="action-buttons">
+      <button class="reset-btn" onclick="resetCurrentStep(1)">🔄 Изменить выбор</button>
+      <button class="option-btn" onclick="nextStep()">Далее ➡️</button>
+    </div>
+  </div>
+</div>
+
+<!-- Секция выбора процессора (ШАГ 2) -->
+<div class="section hidden" id="processor-section">
+  <h1>Шаг 2: Процессор</h1>
+  <div id="socket-options" class="options"></div>
+  <div id="processor-list" class="processor-list"></div>
+  <div id="selected-processor-info" class="selection-info hidden">
+    <h2>✅ Выбран процессор:</h2>
+    <p style="font-size: 1.3rem; margin: 10px 0;" id="selected-processor-name"></p>
+    <div class="compatibility-info" id="processor-details-container">
+      <strong>⚡ Характеристики:</strong><br>
+      <span id="processor-details"></span>
+    </div>
+    <div class="action-buttons">
+      <button class="reset-btn" onclick="resetCurrentStep(2)">🔄 Изменить выбор</button>
+      <button class="option-btn" onclick="nextStep()">Далее ➡️</button>
+    </div>
+  </div>
+</div>
+
+<!-- Секция выбора видеокарты (ШАГ 3) -->
+<div class="section hidden" id="gpu-section">
+  <h1>Шаг 3: Видеокарта</h1>
+  <div class="options">
+    <button class="option-btn" onclick="showAllNvidiaGPUs(this)">NVIDIA</button>
+    <button class="option-btn" onclick="showAllAmdGPUs(this)">AMD</button>
+  </div>
+  <div id="gpu-list" class="processor-list"></div>
+  <div id="selected-gpu-info" class="selection-info hidden">
+    <h2>✅ Выбрана видеокарта:</h2>
+    <p style="font-size: 1.3rem; margin: 10px 0;" id="selected-gpu-name"></p>
+    <div class="compatibility-info">
+      <strong>📊 Характеристики:</strong><br>
+      <span id="gpu-details"></span>
+    </div>
+    <div class="action-buttons">
+      <button class="reset-btn" onclick="resetCurrentStep(3)">🔄 Изменить выбор</button>
+      <button class="option-btn" onclick="nextStep()">Далее ➡️</button>
+    </div>
+  </div>
+</div>
+
+<!-- Секция выбора кулера CPU (ШАГ 4) -->
+<div class="section hidden" id="cooler-section">
+  <h1>Шаг 4: Кулер для процессора</h1>
+  <div id="cooler-type-options" class="options">
+    <button class="option-btn" id="tower-btn" onclick="showCoolers('tower')">Башенный кулер</button>
+    <button class="option-btn" id="topflow-btn" onclick="showCoolers('topflow')">Топ флоу</button>
+  </div>
+  <div id="cooler-list" class="processor-list"></div>
+  <div id="selected-cooler-info" class="selection-info hidden">
+    <h2>✅ Выбран кулер:</h2>
+    <p style="font-size: 1.3rem; margin: 10px 0;" id="selected-cooler-name"></p>
+    <div class="compatibility-info">
+      <strong>🔧 Характеристики:</strong><br>
+      <span id="cooler-details"></span>
+    </div>
+    <div class="action-buttons">
+      <button class="reset-btn" onclick="resetCurrentStep(4)">🔄 Изменить выбор</button>
+      <button class="option-btn" onclick="nextStep()">Далее ➡️</button>
+    </div>
+  </div>
+</div>
+
+<!-- Секция выбора оперативной памяти (ШАГ 5) -->
+<div class="section hidden" id="ram-section">
+  <h1>Шаг 5: Оперативная память</h1>
+  <div id="ram-options" class="options">
+    <button class="option-btn" id="ddr4-btn" onclick="showRAMList('DDR4')">DDR4</button>
+    <button class="option-btn" id="ddr5-btn" onclick="showRAMList('DDR5')">DDR5</button>
+  </div>
+  
+  <!-- Выбор количества модулей -->
+  <div id="ram-quantity-selector" class="hidden">
+    <h3>Выберите количество модулей:</h3>
+    <div class="quantity-selector">
+      <button class="quantity-btn" onclick="changeRAMQuantity(-1)">-</button>
+      <span class="quantity-value" id="ram-quantity-value">2</span>
+      <button class="quantity-btn" onclick="changeRAMQuantity(1)">+</button>
+    </div>
+  </div>
+  
+  <div id="ram-list" class="processor-list hidden"></div>
+  <div id="selected-ram-info" class="selection-info hidden">
+    <h2>✅ Выбрана оперативная память:</h2>
+    <p style="font-size: 1.3rem; margin: 10px 0;" id="selected-ram-name"></p>
+    <div class="compatibility-info">
+      <strong>📊 Характеристики:</strong><br>
+      <span id="ram-details"></span>
+    </div>
+    <div class="action-buttons">
+      <button class="reset-btn" onclick="resetCurrentStep(5)">🔄 Изменить выбор</button>
+      <button class="option-btn" onclick="nextStep()">Далее ➡️</button>
+    </div>
+  </div>
+</div>
+
+<!-- Секция выбора накопителя (ШАГ 6) - ИСПРАВЛЕНО: M.2 вместо SSD M.2 -->
+<div class="section hidden" id="storage-section">
+  <h1>Шаг 6: Накопитель</h1>
+  <div id="storage-options" class="options">
+    <button class="option-btn" onclick="showStorageList('SSD')">M.2</button>
+    <button class="option-btn" onclick="showStorageList('HDD')">HDD</button>
+  </div>
+  <div id="storage-list" class="processor-list hidden"></div>
+  <div id="selected-storage-info" class="selection-info hidden">
+    <h2>✅ Выбран накопитель:</h2>
+    <p style="font-size: 1.3rem; margin: 10px 0;" id="selected-storage-name"></p>
+    <div class="compatibility-info">
+      <strong>📊 Характеристики:</strong><br>
+      <span id="storage-details"></span>
+    </div>
+    <div class="action-buttons">
+      <button class="reset-btn" onclick="resetCurrentStep(6)">🔄 Изменить выбор</button>
+      <button class="option-btn" onclick="nextStep()">Далее ➡️</button>
+    </div>
+  </div>
+</div>
+
+<!-- Секция выбора корпусных кулеров (ШАГ 7) -->
+<div class="section hidden" id="case-fan-section">
+  <h1>Шаг 7: Корпусные кулеры</h1>
+  
+  <div class="options">
+    <button class="option-btn" onclick="showCaseFans('standard')">Стандартные 120мм</button>
+    <button class="option-btn" onclick="showCaseFans('rgb')">RGB 120мм</button>
+    <button class="option-btn" onclick="showCaseFans('high-end')">High-end 140мм</button>
+  </div>
+  
+  <!-- Выбор количества корпусных кулеров -->
+  <div id="case-fan-quantity-selector">
+    <h3>Выберите количество кулеров (1-12):</h3>
+    <div class="quantity-selector">
+      <button class="quantity-btn" onclick="changeCaseFanQuantity(-1)">-</button>
+      <span class="quantity-value" id="case-fan-quantity-value">3</span>
+      <button class="quantity-btn" onclick="changeCaseFanQuantity(1)">+</button>
+    </div>
+  </div>
+  
+  <div id="case-fan-list" class="processor-list hidden"></div>
+  <div id="selected-case-fan-info" class="selection-info hidden">
+    <h2>✅ Выбраны корпусные кулеры:</h2>
+    <p style="font-size: 1.3rem; margin: 10px 0;" id="selected-case-fan-name"></p>
+    <div class="compatibility-info">
+      <strong>📊 Характеристики:</strong><br>
+      <span id="case-fan-details"></span>
+    </div>
+    <div class="action-buttons">
+      <button class="reset-btn" onclick="resetCurrentStep(7)">🔄 Изменить выбор</button>
+      <button class="option-btn" onclick="finishConfiguration()">Завершить ✅</button>
+    </div>
+  </div>
+</div>
+
+<!-- ИТОГОВОЕ ПОТРЕБЛЕНИЕ -->
+<div class="section" id="total-power-section">
+  <h1>Итоговое энергопотребление</h1>
+  <div id="total-power-display" class="total-power">
+    💡 Рекомендуемый БП: <span id="total-power-value">0</span> Вт
+  </div>
+</div>
+
+<script>
+// ===== ФУНКЦИЯ ПЕРЕКЛЮЧЕНИЯ ТЕМЫ =====
+function initTheme() {
+  const themeToggle = document.getElementById('themeToggle');
+  const body = document.body;
+  
+  // Проверяем сохраненную тему
+  const savedTheme = localStorage.getItem('theme');
+  if (savedTheme === 'dark') {
+    body.classList.add('dark-theme');
+    themeToggle.textContent = '☀️';
+  }
+  
+  themeToggle.addEventListener('click', () => {
+    body.classList.toggle('dark-theme');
+    if (body.classList.contains('dark-theme')) {
+      themeToggle.textContent = '☀️';
+      localStorage.setItem('theme', 'dark');
+    } else {
+      themeToggle.textContent = '🌙';
+      localStorage.setItem('theme', 'light');
+    }
+  });
+}
+
+// Данные процессоров
+const processors = {
+  AMD: {
+    AM4: [
+      {name:"Ryzen 9 5950X", cores:16, threads:32, baseFreq:"3.4ГГц", boostFreq:"4.9ГГц", memoryType:"DDR4", memory:"DDR4-3200", tdw:"105W", tdwNum:105, gpu:"Нет"},
+      {name:"Ryzen 9 5900X", cores:12, threads:24, baseFreq:"3.7ГГц", boostFreq:"4.8ГГц", memoryType:"DDR4", memory:"DDR4-3200", tdw:"105W", tdwNum:105, gpu:"Нет"},
+      {name:"Ryzen 9 3950X", cores:16, threads:32, baseFreq:"3.5ГГц", boostFreq:"4.7ГГц", memoryType:"DDR4", memory:"DDR4-3200", tdw:"105W", tdwNum:105, gpu:"Нет"},
+      {name:"Ryzen 7 5800X", cores:8, threads:16, baseFreq:"3.8ГГц", boostFreq:"4.7ГГц", memoryType:"DDR4", memory:"DDR4-3200", tdw:"105W", tdwNum:105, gpu:"Нет"},
+      {name:"Ryzen 7 5800X3D", cores:8, threads:16, baseFreq:"3.4ГГц", boostFreq:"4.5ГГц", memoryType:"DDR4", memory:"DDR4-3200", tdw:"105W", tdwNum:105, gpu:"Нет"},
+      {name:"Ryzen 7 5700G", cores:8, threads:16, baseFreq:"3.8ГГц", boostFreq:"4.6ГГц", memoryType:"DDR4", memory:"DDR4-3200", tdw:"65W", tdwNum:65, gpu:"Vega 8"},
+      {name:"Ryzen 5 5600X", cores:6, threads:12, baseFreq:"3.7ГГц", boostFreq:"4.6ГГц", memoryType:"DDR4", memory:"DDR4-3200", tdw:"65W", tdwNum:65, gpu:"Нет"},
+      {name:"Ryzen 5 5600G", cores:6, threads:12, baseFreq:"3.9ГГц", boostFreq:"4.4ГГц", memoryType:"DDR4", memory:"DDR4-3200", tdw:"65W", tdwNum:65, gpu:"Vega 7"},
+      {name:"Ryzen 5 5600", cores:6, threads:12, baseFreq:"3.5ГГц", boostFreq:"4.4ГГц", memoryType:"DDR4", memory:"DDR4-3200", tdw:"65W", tdwNum:65, gpu:"Нет"},
+      {name:"Ryzen 5 3600", cores:6, threads:12, baseFreq:"3.6ГГц", boostFreq:"4.2ГГц", memoryType:"DDR4", memory:"DDR4-3200", tdw:"65W", tdwNum:65, gpu:"Нет"}
+    ],
+    AM5: [
+      {name:"Ryzen 9 7950X", cores:16, threads:32, baseFreq:"4.5ГГц", boostFreq:"5.7ГГц", memoryType:"DDR5", memory:"DDR5-5200", tdw:"170W", tdwNum:170, gpu:"RDNA2"},
+      {name:"Ryzen 9 7950X3D", cores:16, threads:32, baseFreq:"4.2ГГц", boostFreq:"5.7ГГц", memoryType:"DDR5", memory:"DDR5-5200", tdw:"120W", tdwNum:120, gpu:"RDNA2"},
+      {name:"Ryzen 9 7900X", cores:12, threads:24, baseFreq:"4.7ГГц", boostFreq:"5.6ГГц", memoryType:"DDR5", memory:"DDR5-5600", tdw:"170W", tdwNum:170, gpu:"RDNA2"},
+      {name:"Ryzen 9 7900X3D", cores:12, threads:24, baseFreq:"4.4ГГц", boostFreq:"5.5ГГц", memoryType:"DDR5", memory:"DDR5-5600", tdw:"120W", tdwNum:120, gpu:"RDNA2"},
+      {name:"Ryzen 7 7800X3D", cores:8, threads:16, baseFreq:"4.2ГГц", boostFreq:"5.0ГГц", memoryType:"DDR5", memory:"DDR5-5200", tdw:"105W", tdwNum:105, gpu:"RDNA2"},
+      {name:"Ryzen 7 7700X", cores:8, threads:16, baseFreq:"4.5ГГц", boostFreq:"5.3ГГц", memoryType:"DDR5", memory:"DDR5-5200", tdw:"105W", tdwNum:105, gpu:"RDNA2"},
+      {name:"Ryzen 7 7700", cores:8, threads:16, baseFreq:"3.8ГГц", boostFreq:"5.3ГГц", memoryType:"DDR5", memory:"DDR5-5200", tdw:"65W", tdwNum:65, gpu:"RDNA2 (2200МГц)"},
+      {name:"Ryzen 5 7600X", cores:6, threads:12, baseFreq:"4.1ГГц", boostFreq:"5.3ГГц", memoryType:"DDR5", memory:"DDR5-5200", tdw:"105W", tdwNum:105, gpu:"RDNA2"},
+      {name:"Ryzen 5 7600", cores:6, threads:12, baseFreq:"3.8ГГц", boostFreq:"5.1ГГц", memoryType:"DDR5", memory:"DDR5-5200", tdw:"65W", tdwNum:65, gpu:"RDNA2"},
+      {name:"Ryzen 5 7500F", cores:6, threads:12, baseFreq:"3.7ГГц", boostFreq:"5.0ГГц", memoryType:"DDR5", memory:"DDR5-5200", tdw:"65W", tdwNum:65, gpu:"Нет"}
+    ]
+   },
+  Intel: {
+    LGA1700: [
+      {name:"Core i9-14900K", cores:"8+16", threads:32, baseFreq:"3.2ГГц", boostFreq:"6.0ГГц", memoryType:"DDR5/DDR4", memory:"DDR5-5600/DDR4-3200", tdw:"125W", tdwNum:125, gpu:"UHD 770"},
+      {name:"Core i9-14900KF", cores:"8+16", threads:32, baseFreq:"3.2ГГц", boostFreq:"6.0ГГц", memoryType:"DDR5/DDR4", memory:"DDR5-5600/DDR4-3200", tdw:"125W", tdwNum:125, gpu:"—"},
+      {name:"Core i7-14700K", cores:"8+12", threads:28, baseFreq:"3.4ГГц", boostFreq:"5.6ГГц", memoryType:"DDR5/DDR4", memory:"DDR5-5600/DDR4-3200", tdw:"125W", tdwNum:125, gpu:"UHD 770"},
+      {name:"Core i7-14700KF", cores:"8+12", threads:28, baseFreq:"3.4ГГц", boostFreq:"5.6ГГц", memoryType:"DDR5/DDR4", memory:"DDR5-5600/DDR4-3200", tdw:"125W", tdwNum:125, gpu:"—"},
+      {name:"Core i5-14600K", cores:"6+8", threads:20, baseFreq:"3.5ГГц", boostFreq:"5.3ГГц", memoryType:"DDR5/DDR4", memory:"DDR5-5600/DDR4-3200", tdw:"125W", tdwNum:125, gpu:"UHD 770"},
+      {name:"Core i5-14600KF", cores:"6+8", threads:20, baseFreq:"3.5ГГц", boostFreq:"5.3ГГц", memoryType:"DDR5/DDR4", memory:"DDR5-5600/DDR4-3200", tdw:"125W", tdwNum:125, gpu:"—"},
+      {name:"Core i5-13600K", cores:"6+8", threads:20, baseFreq:"3.5ГГц", boostFreq:"5.1ГГц", memoryType:"DDR5/DDR4", memory:"DDR5-5600/DDR4-3200", tdw:"125W", tdwNum:125, gpu:"UHD 770"},
+      {name:"Core i5-12400F", cores:6, threads:12, baseFreq:"2.5ГГц", boostFreq:"4.4ГГц", memoryType:"DDR5/DDR4", memory:"DDR5-4800/DDR4-3200", tdw:"65W", tdwNum:65, gpu:"—"},
+      {name:"Core i3-12100F", cores:4, threads:8, baseFreq:"3.3ГГц", boostFreq:"4.3ГГц", memoryType:"DDR5/DDR4", memory:"DDR5-4800/DDR4-3200", tdw:"60W", tdwNum:60, gpu:"—"}
+    ]
+  }
+};
+
+// Данные кулеров CPU
+const coolers = {
+  tower: [
+    {
+      name: "Deepcool AG200",
+      pipes: "2",
+      fan: "120 мм",
+      rpm: "1500 об/мин",
+      sockets: "AM4, AM5, LGA1700",
+      tdp: "100 Вт",
+      powerConsumption: 3,
+      maxTdp: 100
+    },
+    {
+      name: "Deepcool AK620",
+      pipes: "6",
+      fan: "2x120 мм",
+      rpm: "до 1850 об/мин",
+      sockets: "AM4, AM5, LGA1700",
+      tdp: "260 Вт",
+      powerConsumption: 5,
+      maxTdp: 260
+    },
+    {
+      name: "be quiet! Dark Rock 4",
+      pipes: "6",
+      fan: "120 мм + 135 мм",
+      rpm: "до 1500 об/мин",
+      sockets: "AM4, AM5, LGA1700",
+      tdp: "210 Вт",
+      powerConsumption: 4,
+      maxTdp: 210
+    },
+    {
+      name: "Noctua NH‑D15",
+      pipes: "6",
+      fan: "2 × 140 мм",
+      rpm: "до 1500 об/мин",
+      sockets: "AM4, AM5, LGA1700",
+      tdp: "250 Вт",
+      powerConsumption: 6,
+      maxTdp: 250
+    }
+  ],
+  topflow: [
+    {
+      name: "ID‑Cooling IS‑50X V2",
+      pipes: "5",
+      fan: "120 мм",
+      rpm: "до 1900 об/мин",
+      sockets: "AM4, LGA1700",
+      tdp: "130 Вт",
+      powerConsumption: 3,
+      maxTdp: 130
+    },
+    {
+      name: "Noctua NH‑C14S",
+      pipes: "6",
+      fan: "140 мм NF‑A14",
+      rpm: "до 1500 об/мин",
+      sockets: "AM4, AM5, LGA1700",
+      tdp: "160 Вт",
+      powerConsumption: 4,
+      maxTdp: 160
+    },
+    {
+      name: "Thermalright AXP120-X67",
+      pipes: "6",
+      fan: "120 мм",
+      rpm: "до 1800 об/мин",
+      sockets: "AM4, AM5, LGA1700",
+      tdp: "170 Вт",
+      powerConsumption: 4,
+      maxTdp: 170
+    }
+  ]
+};
+
+// Данные корпусных кулеров
+const caseFans = {
+  standard: [
+    { name: "Arctic P12", size: "120mm", speed: "1800 rpm", noise: "22 dB", powerConsumption: 1.5 },
+    { name: "Noctua NF-P12", size: "120mm", speed: "1700 rpm", noise: "19 dB", powerConsumption: 1.8 },
+    { name: "be quiet! Pure Wings 2", size: "120mm", speed: "1500 rpm", noise: "19 dB", powerConsumption: 1.2 }
+  ],
+  rgb: [
+    { name: "Corsair LL120 RGB", size: "120mm", speed: "2200 rpm", noise: "24 dB", powerConsumption: 2.5 },
+    { name: "Cooler Master MF120 Halo", size: "120mm", speed: "1800 rpm", noise: "22 dB", powerConsumption: 2.2 },
+    { name: "Lian Li UNI FAN SL120", size: "120mm", speed: "1900 rpm", noise: "21 dB", powerConsumption: 2.0 }
+  ],
+  "high-end": [
+    { name: "Noctua NF-A14", size: "140mm", speed: "1500 rpm", noise: "19 dB", powerConsumption: 2.2 },
+    { name: "be quiet! Silent Wings 4", size: "140mm", speed: "1600 rpm", noise: "18 dB", powerConsumption: 2.0 },
+    { name: "Phanteks T30", size: "120mm", speed: "2000 rpm", noise: "25 dB", powerConsumption: 2.8 }
+  ]
+};
+
+// Данные видеокарт
+const nvidiaGPUs = [
+  { name: "RTX 4090", memory: "24 GB GDDR6X", tdp: "450 Вт ", tdpNum: 450 },
+  { name: "RTX 4080 SUPER", memory: "16 GB GDDR6X", tdp: "320 Вт", tdpNum: 320 },
+  { name: "RTX 4080", memory: "16 GB GDDR6X", tdp: "320 Вт", tdpNum: 320 },
+  { name: "RTX 4070 Ti SUPER", memory: "16 GB GDDR6X", tdp: "285 Вт", tdpNum: 285 },
+  { name: "RTX 4070 Ti", memory: "12 GB GDDR6X", tdp: "285 Вт", tdpNum: 285 },
+  { name: "RTX 4070 SUPER", memory: "12 GB GDDR6X", tdp: "220 Вт", tdpNum: 220 },
+  { name: "RTX 4070", memory: "12 GB GDDR6X", tdp: "200 Вт", tdpNum: 200 },
+  { name: "RTX 4060 Ti (8GB)", memory: "8 GB GDDR6", tdp: "160 Вт", tdpNum: 160 },
+  { name: "RTX 4060", memory: "8 GB GDDR6", tdp: "115 Вт", tdpNum: 115 },
+  { name: "RTX 3090 Ti", memory: "24 GB GDDR6X", tdp: "450 Вт", tdpNum: 450 },
+  { name: "RTX 3090", memory: "24 GB GDDR6X", tdp: "350 Вт", tdpNum: 350 },
+  { name: "RTX 3080 Ti", memory: "12 GB GDDR6X", tdp: "350 Вт", tdpNum: 350 },
+  { name: "RTX 3080 (10/12GB)", memory: "10/12 GB GDDR6X", tdp: "320 Вт", tdpNum: 320 },
+  { name: "RTX 3070 Ti", memory: "8 GB GDDR6X", tdp: "290 Вт", tdpNum: 290 },
+  { name: "RTX 3070", memory: "8 GB GDDR6", tdp: "220 Вт", tdpNum: 220 },
+  { name: "RTX 3060 Ti", memory: "8 GB GDDR6", tdp: "200 Вт", tdpNum: 200 },
+  { name: "RTX 3060 (12GB)", memory: "12 GB GDDR6", tdp: "170 Вт", tdpNum: 170 },
+  { name: "RTX 3050", memory: "6/8 GB GDDR6", tdp: "130 Вт", tdpNum: 130 },
+  { name: "RTX 2080 Ti", memory: "11 GB GDDR6", tdp: "250 Вт", tdpNum: 250 },
+  { name: "RTX 2060 SUPER", memory: "8 GB GDDR6", tdp: "175 Вт", tdpNum: 175 },
+  { name: "GTX 1660 SUPER", memory: "6 GB GDDR6", tdp: "125 Вт", tdpNum: 125 },
+  { name: "GTX 1060 (6GB)", memory: "6 GB GDDR5", tdp: "120 Вт", tdpNum: 120 },
+  { name: "GTX 1050 Ti", memory: "4 GB GDDR5", tdp: "75 Вт", tdpNum: 75 }
+];
+
+const amdGPUs = [
+  { name: "RX 7900 XTX", memory: "24 GB GDDR6", tdp: "355 Вт", tdpNum: 355 },
+  { name: "RX 7900 XT", memory: "20 GB GDDR6", tdp: "300 Вт", tdpNum: 300 },
+  { name: "RX 7900 GRE", memory: "16 GB GDDR6", tdp: "260 Вт", tdpNum: 260 },
+  { name: "RX 7800 XT", memory: "16 GB GDDR6", tdp: "263 Вт", tdpNum: 263 },
+  { name: "RX 7700 XT", memory: "12 GB GDDR6", tdp: "245 Вт", tdpNum: 245 },
+  { name: "RX 7600 XT", memory: "16 GB GDDR6", tdp: "190 Вт", tdpNum: 190 },
+  { name: "RX 7600", memory: "8 GB GDDR6", tdp: "165 Вт", tdpNum: 165 },
+  { name: "RX 6950 XT", memory: "16 GB GDDR6", tdp: "335 Вт", tdpNum: 335 },
+  { name: "RX 6900 XT", memory: "16 GB GDDR6", tdp: "300 Вт", tdpNum: 300 },
+  { name: "RX 6800 XT", memory: "16 GB GDDR6", tdp: "300 Вт", tdpNum: 300 },
+  { name: "RX 6800 (16GB)", memory: "16 GB GDDR6", tdp: "250 Вт", tdpNum: 250 },
+  { name: "RX 6750 XT", memory: "12 GB GDDR6", tdp: "250 Вт", tdpNum: 250 },
+  { name: "RX 6700 XT", memory: "12 GB GDDR6", tdp: "230 Вт", tdpNum: 230 },
+  { name: "RX 6600 XT", memory: "8 GB GDDR6", tdp: "160 Вт", tdpNum: 160 },
+  { name: "RX 6600", memory: "8 GB GDDR6", tdp: "132 Вт", tdpNum: 132 },
+  { name: "RX 6500 XT", memory: "4 GB GDDR6", tdp: "107 Вт", tdpNum: 107 }
+];
+
+// Данные оперативной памяти
+const ramModules = {
+  DDR4: [
+    { name: "Corsair Vengeance LPX", frequency: "3200 MHz", moduleSize: "8 ГБ", powerConsumption: 1.5 },
+    { name: "Corsair Vengeance LPX", frequency: "3600 MHz", moduleSize: "16 ГБ", powerConsumption: 2 },
+    { name: "Kingston Fury Beast", frequency: "3200 MHz", moduleSize: "8 ГБ", powerConsumption: 1.5 },
+    { name: "Kingston Fury Beast", frequency: "3600 MHz", moduleSize: "16 ГБ", powerConsumption: 2 },
+    { name: "G.Skill Trident Z Neo", frequency: "3600 MHz", moduleSize: "8 ГБ", powerConsumption: 1.5 },
+    { name: "G.Skill Trident Z Neo", frequency: "3600 MHz", moduleSize: "16 ГБ", powerConsumption: 2 },
+    { name: "Samsung DDR4", frequency: "2666 MHz", moduleSize: "8 ГБ", powerConsumption: 1.2 },
+    { name: "Samsung DDR4", frequency: "3200 MHz", moduleSize: "16 ГБ", powerConsumption: 1.8 }
+  ],
+  DDR5: [
+    { name: "Corsair Vengeance DDR5", frequency: "5200 MHz", moduleSize: "16 ГБ", powerConsumption: 2.5 },
+    { name: "Corsair Vengeance DDR5", frequency: "6000 MHz", moduleSize: "16 ГБ", powerConsumption: 3 },
+    { name: "Kingston Fury Beast DDR5", frequency: "5600 MHz", moduleSize: "16 ГБ", powerConsumption: 2.8 },
+    { name: "Kingston Fury Beast DDR5", frequency: "6000 MHz", moduleSize: "32 ГБ", powerConsumption: 3.5 },
+    { name: "G.Skill Trident Z5 Neo", frequency: "6000 MHz", moduleSize: "16 ГБ", powerConsumption: 3 },
+    { name: "G.Skill Trident Z5 Neo", frequency: "6400 MHz", moduleSize: "32 ГБ", powerConsumption: 4 },
+    { name: "Samsung DDR5", frequency: "4800 MHz", moduleSize: "8 ГБ", powerConsumption: 2 },
+    { name: "Samsung DDR5", frequency: "5600 MHz", moduleSize: "16 ГБ", powerConsumption: 2.5 }
+  ]
+};
+
+// Данные накопителей
+const storageDevices = {
+  SSD: [
+    { name: "Samsung 980 Pro", capacity: "1 ТБ", type: "M.2", powerConsumption: 6 },
+    { name: "Samsung 980 Pro", capacity: "2 ТБ", type: "M.2", powerConsumption: 7 },
+    { name: "WD Black SN850X", capacity: "1 ТБ", type: "M.2", powerConsumption: 6.5 },
+    { name: "WD Black SN850X", capacity: "2 ТБ", type: "M.2", powerConsumption: 7.5 },
+    { name: "Kingston KC3000", capacity: "1 ТБ", type: "M.2", powerConsumption: 6 },
+    { name: "Kingston KC3000", capacity: "2 ТБ", type: "M.2", powerConsumption: 7 },
+    { name: "Crucial P5 Plus", capacity: "1 ТБ", type: "M.2", powerConsumption: 5.5 },
+    { name: "Crucial P5 Plus", capacity: "2 ТБ", type: "M.2", powerConsumption: 6.5 }
+  ],
+  HDD: [
+    { name: "Seagate BarraCuda", capacity: "1 ТБ", type: "HDD 7200rpm", powerConsumption: 8 },
+    { name: "Seagate BarraCuda", capacity: "2 ТБ", type: "HDD 7200rpm", powerConsumption: 9 },
+    { name: "WD Blue", capacity: "1 ТБ", type: "HDD 7200rpm", powerConsumption: 7.5 },
+    { name: "WD Blue", capacity: "2 ТБ", type: "HDD 7200rpm", powerConsumption: 8.5 },
+    { name: "Toshiba P300", capacity: "1 ТБ", type: "HDD 7200rpm", powerConsumption: 8 },
+    { name: "Toshiba P300", capacity: "2 ТБ", type: "HDD 7200rpm", powerConsumption: 9 }
+  ]
+};
+
+// Данные материнских плат
+const motherboards = {
+  AMD: [
+    {name: "MSI MPG B550 GAMING CARBON WIFI", socket: "AM4", chipset: "B550", fullName: "MSI MPG B550 GAMING CARBON WIFI (AM4)", powerConsumption: 20},
+    {name: "ROG STRIX B550-F GAMING", socket: "AM4", chipset: "B550", fullName: "ROG STRIX B550-F GAMING (AM4)", powerConsumption: 18},
+    {name: "MSI MAG B550 TOMAHAWK", socket: "AM4", chipset: "B550", fullName: "MSI MAG B550 TOMAHAWK (AM4)", powerConsumption: 17},
+    {name: "ASUS TUF Gaming B550M-PLUS", socket: "AM4", chipset: "B550", fullName: "ASUS TUF Gaming B550M-PLUS (AM4)", powerConsumption: 15},
+    {name: "Gigabyte B550M DS3H", socket: "AM4", chipset: "B550", fullName: "Gigabyte B550M DS3H (AM4)", powerConsumption: 14},
+    {name: "ASRock B550M Pro4", socket: "AM4", chipset: "B550", fullName: "ASRock B550M Pro4 (AM4)", powerConsumption: 15},
+    {name: "MSI MPG B650 CARBON WIFI", socket: "AM5", chipset: "B650", fullName: "MSI MPG B650 CARBON WIFI (AM5)", powerConsumption: 22},
+    {name: "ASUS TUF Gaming B650-PLUS", socket: "AM5", chipset: "B650", fullName: "ASUS TUF Gaming B650-PLUS (AM5)", powerConsumption: 19},
+    {name: "Gigabyte B650M DS3H", socket: "AM5", chipset: "B650", fullName: "Gigabyte B650M DS3H (AM5)", powerConsumption: 16},
+    {name: "ASRock B650M Pro RS", socket: "AM5", chipset: "B650", fullName: "ASRock B650M Pro RS (AM5)", powerConsumption: 17},
+    {name: "ROG Crosshair VIII Hero", socket: "AM4", chipset: "X570", fullName: "ROG Crosshair VIII Hero (AM4, X570)", powerConsumption: 25},
+    {name: "AORUS X570 MASTER", socket: "AM4", chipset: "X570", fullName: "AORUS X570 MASTER (AM4)", powerConsumption: 24},
+    {name: "ROG Crosshair X670E Hero", socket: "AM5", chipset: "X670E", fullName: "ROG Crosshair X670E Hero (AM5)", powerConsumption: 28},
+    {name: "X670E AORUS MASTER", socket: "AM5", chipset: "X670E", fullName: "X670E AORUS MASTER (AM5)", powerConsumption: 27}
+  ],
+  Intel: [
+    {name: "MSI MAG B760 TOMAHAWK WIFI", socket: "LGA1700", chipset: "B760", fullName: "MSI MAG B760 TOMAHAWK WIFI (LGA1700)", powerConsumption: 18},
+    {name: "Gigabyte B760 AORUS ELITE", socket: "LGA1700", chipset: "B760", fullName: "Gigabyte B760 AORUS ELITE (LGA1700)", powerConsumption: 19},
+    {name: "ASUS PRIME B760-PLUS", socket: "LGA1700", chipset: "B760", fullName: "ASUS PRIME B760-PLUS (LGA1700)", powerConsumption: 16},
+    {name: "MSI PRO B760M-A WIFI", socket: "LGA1700", chipset: "B760", fullName: "MSI PRO B760M-A WIFI (LGA1700)", powerConsumption: 15},
+    {name: "Gigabyte B760M DS3H", socket: "LGA1700", chipset: "B760", fullName: "Gigabyte B760M DS3H (LGA1700)", powerConsumption: 14},
+    {name: "ASUS ROG STRIX Z790-E", socket: "LGA1700", chipset: "Z790", fullName: "ASUS ROG STRIX Z790-E (LGA1700)", powerConsumption: 26},
+    {name: "MSI MPG Z790 CARBON WIFI", socket: "LGA1700", chipset: "Z790", fullName: "MSI MPG Z790 CARBON WIFI (LGA1700)", powerConsumption: 25},
+    {name: "Gigabyte Z790 AORUS ELITE AX", socket: "LGA1700", chipset: "Z790", fullName: "Gigabyte Z790 AORUS ELITE AX (LGA1700)", powerConsumption: 24},
+    {name: "ASRock Z790 Taichi", socket: "LGA1700", chipset: "Z790", fullName: "ASRock Z790 Taichi (LGA1700)", powerConsumption: 27},
+    {name: "ASUS TUF Gaming Z790-PLUS", socket: "LGA1700", chipset: "Z790", fullName: "ASUS TUF Gaming Z790-PLUS (LGA1700)", powerConsumption: 22}
+  ]
+};
+
+// Переменные для хранения выбранных элементов
+let selectedMotherboard = null;
+let selectedBrand = null;
+let selectedProcessor = null;
+let selectedCooler = null;
+let selectedGPU = null;
+let selectedRAM = null;
+let selectedStorage = null;
+let selectedCaseFan = null;
+let caseFanQuantity = 3;
+let ramQuantity = 2;
+
+let currentStep = 1;
+
+// Функция для переключения шагов
+function goToStep(step) {
+  if (step === currentStep) return;
+  
+  // Проверяем, можно ли перейти на этот шаг
+  if (step > currentStep) {
+    for (let i = currentStep; i < step; i++) {
+      if (!isStepCompleted(i)) {
+        alert(`Сначала завершите шаг ${i}`);
+        return;
+      }
+    }
+  }
+  
+  currentStep = step;
+  
+  document.getElementById('motherboard-section').classList.add('hidden');
+  document.getElementById('processor-section').classList.add('hidden');
+  document.getElementById('gpu-section').classList.add('hidden');
+  document.getElementById('cooler-section').classList.add('hidden');
+  document.getElementById('ram-section').classList.add('hidden');
+  document.getElementById('storage-section').classList.add('hidden');
+  document.getElementById('case-fan-section').classList.add('hidden');
+  
+  if (step === 1) document.getElementById('motherboard-section').classList.remove('hidden');
+  if (step === 2) document.getElementById('processor-section').classList.remove('hidden');
+  if (step === 3) document.getElementById('gpu-section').classList.remove('hidden');
+  if (step === 4) document.getElementById('cooler-section').classList.remove('hidden');
+  if (step === 5) document.getElementById('ram-section').classList.remove('hidden');
+  if (step === 6) document.getElementById('storage-section').classList.remove('hidden');
+  if (step === 7) document.getElementById('case-fan-section').classList.remove('hidden');
+  
+  updateStepIndicators();
+}
+
+function isStepCompleted(step) {
+  if (step === 1) return selectedMotherboard !== null;
+  if (step === 2) return selectedProcessor !== null;
+  if (step === 3) return selectedGPU !== null;
+  if (step === 4) return selectedCooler !== null;
+  if (step === 5) return selectedRAM !== null;
+  if (step === 6) return selectedStorage !== null;
+  if (step === 7) return selectedCaseFan !== null;
+  return false;
+}
+
+function nextStep() {
+  if (!isStepCompleted(currentStep)) {
+    alert(`Сначала выберите компонент на шаге ${currentStep}`);
+    return;
+  }
+  
+  if (currentStep < 7) {
+    goToStep(currentStep + 1);
+  }
+}
+
+function finishConfiguration() {
+  if (!isStepCompleted(7)) {
+    alert('Сначала выберите корпусные кулеры');
+    return;
+  }
+  
+  const recommendedPower = calculateRecommendedPower();
+  
+  alert(`✅ Сборка завершена! Рекомендуемый блок питания: ${recommendedPower} Вт`);
+}
+
+function updateStepIndicators() {
+  const steps = document.querySelectorAll('.step');
+  for (let i = 0; i < steps.length; i++) {
+    steps[i].classList.remove('active', 'completed', 'disabled');
+    
+    if (i + 1 === currentStep) {
+      steps[i].classList.add('active');
+    } else if (isStepCompleted(i + 1)) {
+      steps[i].classList.add('completed');
+    } else {
+      steps[i].classList.add('disabled');
+    }
+  }
+}
+
+// Функция обновления состояния кнопок типов кулеров
+function updateCoolerTypeButtons() {
+  const towerBtn = document.getElementById('tower-btn');
+  const topflowBtn = document.getElementById('topflow-btn');
+  
+  if (!selectedProcessor) {
+    // Если процессор не выбран, обе кнопки активны
+    towerBtn.classList.remove('inactive');
+    topflowBtn.classList.remove('inactive');
+    towerBtn.disabled = false;
+    topflowBtn.disabled = false;
+    return;
+  }
+  
+  const processorTdp = selectedProcessor.tdwNum || 0;
+  
+  // Башенные кулеры всегда активны
+  towerBtn.classList.remove('inactive');
+  towerBtn.disabled = false;
+  
+  // Топ-флоу кулеры активны только если TDP <= 65
+  if (processorTdp > 65) {
+    topflowBtn.classList.add('inactive');
+    topflowBtn.disabled = true;
+    
+    // Если текущий выбран топ-флоу, сбрасываем выбор
+    if (selectedCooler && coolers.topflow.some(c => c.name === selectedCooler.name)) {
+      selectedCooler = null;
+      document.getElementById('selected-cooler-info').classList.add('hidden');
+    }
+  } else {
+    topflowBtn.classList.remove('inactive');
+    topflowBtn.disabled = false;
+  }
+}
+
+function changeRAMQuantity(delta) {
+  const newValue = ramQuantity + delta;
+  if (newValue >= 1 && newValue <= 4) {
+    ramQuantity = newValue;
+    document.getElementById('ram-quantity-value').textContent = ramQuantity;
+    if (selectedRAM) {
+      updateSelectedRAMDisplay();
+      updateTotalPower();
+    }
+  }
+}
+
+function changeCaseFanQuantity(delta) {
+  const newValue = caseFanQuantity + delta;
+  if (newValue >= 1 && newValue <= 12) {
+    caseFanQuantity = newValue;
+    document.getElementById('case-fan-quantity-value').textContent = caseFanQuantity;
+    if (selectedCaseFan) {
+      updateSelectedCaseFanDisplay();
+      updateTotalPower();
+    }
+  }
+}
+
+function showCaseFans(type) {
+  document.querySelectorAll('#case-fan-section .option-btn').forEach(b => b.classList.remove('selected'));
+  event.target.classList.add('selected');
+  
+  const listDiv = document.getElementById('case-fan-list');
+  listDiv.innerHTML = '';
+  listDiv.classList.remove('hidden');
+  document.getElementById('selected-case-fan-info').classList.add('hidden');
+  
+  caseFans[type].forEach(fan => {
+    const btn = document.createElement('button');
+    btn.className = 'case-fan-btn';
+    btn.innerHTML = `
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px;">
+        <span class="case-fan-name">${fan.name}</span>
+        <span class="case-fan-badge">${fan.size}</span>
+      </div>
+      <div class="case-fan-specs">
+        ⚡ Скорость: ${fan.speed}<br>
+        🔊 Шум: ${fan.noise}
+      </div>
+    `;
+    btn.onclick = () => selectCaseFan(btn, fan, type);
+    listDiv.appendChild(btn);
+  });
+}
+
+function selectCaseFan(btn, fan, type) {
+  document.querySelectorAll('.case-fan-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  
+  selectedCaseFan = { ...fan, type: type };
+  
+  document.getElementById('selected-case-fan-name').textContent = 
+    `${selectedCaseFan.name} (${caseFanQuantity} шт.)`;
+  document.getElementById('case-fan-details').innerHTML = `
+    Модель: ${selectedCaseFan.name}<br>
+    Размер: ${selectedCaseFan.size}<br>
+    Скорость: ${selectedCaseFan.speed}<br>
+    Шум: ${selectedCaseFan.noise}<br>
+    Количество: ${caseFanQuantity} шт.
+  `;
+  
+  document.getElementById('selected-case-fan-info').classList.remove('hidden');
+  updateTotalPower();
+  updateStepIndicators();
+}
+
+function calculateTotalPower() {
+  let total = 0;
+  
+  if (selectedMotherboard) total += selectedMotherboard.powerConsumption || 0;
+  if (selectedProcessor) total += selectedProcessor.tdwNum || 0;
+  if (selectedGPU) total += selectedGPU.tdpNum || 0;
+  if (selectedCooler) total += selectedCooler.powerConsumption || 0;
+  if (selectedRAM) total += (selectedRAM.powerConsumption || 0) * ramQuantity;
+  if (selectedStorage) total += selectedStorage.powerConsumption || 0;
+  if (selectedCaseFan) total += (selectedCaseFan.powerConsumption || 0) * caseFanQuantity;
+  
+  return Math.round(total * 10) / 10;
+}
+
+function calculateRecommendedPower() {
+  const totalBase = calculateTotalPower();
+  return Math.ceil(totalBase * 1.31);
+}
+
+function updateTotalPower() {
+  const recommended = calculateRecommendedPower();
+  document.getElementById('total-power-value').textContent = recommended;
+}
+
+function updateRAMButtons(memoryType) {
+  const ddr4Btn = document.getElementById('ddr4-btn');
+  const ddr5Btn = document.getElementById('ddr5-btn');
+  
+  ddr4Btn.classList.remove('selected', 'active', 'inactive');
+  ddr5Btn.classList.remove('selected', 'active', 'inactive');
+  
+  if (memoryType.includes('DDR4') && memoryType.includes('DDR5')) {
+    ddr4Btn.classList.add('active');
+    ddr5Btn.classList.add('active');
+    ddr4Btn.disabled = false;
+    ddr5Btn.disabled = false;
+  } else if (memoryType.includes('DDR4')) {
+    ddr4Btn.classList.add('active');
+    ddr5Btn.classList.add('inactive');
+    ddr4Btn.disabled = false;
+    ddr5Btn.disabled = true;
+  } else if (memoryType.includes('DDR5')) {
+    ddr5Btn.classList.add('active');
+    ddr4Btn.classList.add('inactive');
+    ddr5Btn.disabled = false;
+    ddr4Btn.disabled = true;
+  }
+}
+
+function showRAMList(type) {
+  if (!selectedProcessor) {
+    alert('Сначала выберите процессор!');
+    return;
+  }
+  
+  const processorMemory = selectedProcessor.memoryType;
+  
+  if (!processorMemory.includes(type) && !processorMemory.includes('DDR5/DDR4')) {
+    alert(`Этот процессор не поддерживает ${type}!`);
+    return;
+  }
+  
+  document.getElementById('ddr4-btn').classList.remove('selected');
+  document.getElementById('ddr5-btn').classList.remove('selected');
+  document.getElementById(type.toLowerCase() + '-btn').classList.add('selected');
+  
+  document.getElementById('ram-quantity-selector').classList.remove('hidden');
+  
+  const listDiv = document.getElementById('ram-list');
+  listDiv.innerHTML = '';
+  listDiv.classList.remove('hidden');
+  
+  document.getElementById('selected-ram-info').classList.add('hidden');
+  
+  ramModules[type].forEach(ram => {
+    const btn = document.createElement('button');
+    btn.className = 'ram-btn';
+    btn.innerHTML = `
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px;">
+        <span class="ram-name">${ram.name}</span>
+      </div>
+      <div class="ram-specs">
+        ⚡ Частота: ${ram.frequency}<br>
+        📦 Объем модуля: ${ram.moduleSize}
+      </div>
+    `;
+    btn.onclick = () => selectRAM(btn, ram, type);
+    listDiv.appendChild(btn);
+  });
+}
+
+function updateSelectedRAMDisplay() {
+  if (!selectedRAM) return;
+  
+  const moduleSizeNum = parseInt(selectedRAM.moduleSize);
+  const totalGB = moduleSizeNum * ramQuantity;
+  
+  document.getElementById('selected-ram-name').textContent = 
+    `${selectedRAM.name} (${selectedRAM.type}) - ${ramQuantity} модуля(-ей)`;
+  document.getElementById('ram-details').innerHTML = `
+    Название: ${selectedRAM.name}<br>
+    Тип: ${selectedRAM.type}<br>
+    Частота: ${selectedRAM.frequency}<br>
+    Объем одного модуля: ${selectedRAM.moduleSize}<br>
+    Количество модулей: ${ramQuantity}<br>
+    Общий объем: ${totalGB} ГБ
+  `;
+}
+
+function selectRAM(btn, ram, type) {
+  document.querySelectorAll('.ram-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  
+  selectedRAM = { ...ram, type: type };
+  
+  updateSelectedRAMDisplay();
+  
+  document.getElementById('selected-ram-info').classList.remove('hidden');
+  updateTotalPower();
+  updateStepIndicators();
+}
+
+function showStorageList(type) {
+  document.querySelectorAll('#storage-options .option-btn').forEach(b => b.classList.remove('selected'));
+  event.target.classList.add('selected');
+  
+  const listDiv = document.getElementById('storage-list');
+  listDiv.innerHTML = '';
+  listDiv.classList.remove('hidden');
+  
+  document.getElementById('selected-storage-info').classList.add('hidden');
+  
+  storageDevices[type].forEach(storage => {
+    const btn = document.createElement('button');
+    btn.className = 'storage-btn';
+    btn.innerHTML = `
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px;">
+        <span class="storage-name">${storage.name}</span>
+        <span class="storage-badge">${storage.capacity}</span>
+      </div>
+      <div class="storage-specs">
+        📦 Тип: ${storage.type}
+      </div>
+    `;
+    btn.onclick = () => selectStorage(btn, storage, type);
+    listDiv.appendChild(btn);
+  });
+}
+
+function selectStorage(btn, storage, type) {
+  document.querySelectorAll('.storage-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  
+  selectedStorage = { ...storage, type: type };
+  
+  document.getElementById('selected-storage-name').textContent = `${storage.name} (${storage.capacity})`;
+  document.getElementById('storage-details').innerHTML = `
+    Название: ${storage.name}<br>
+    Тип: ${storage.type}<br>
+    Емкость: ${storage.capacity}
+  `;
+  
+  document.getElementById('selected-storage-info').classList.remove('hidden');
+  updateTotalPower();
+  updateStepIndicators();
+}
+
+function showMotherboardsByBrand(brand, btnClicked) {
+  selectedBrand = brand;
+  
+  document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  btnClicked.classList.add('selected');
+  
+  const listDiv = document.getElementById('mobo-list');
+  listDiv.innerHTML = '';
+  listDiv.classList.remove('hidden');
+  
+  document.getElementById('selected-mobo-info').classList.add('hidden');
+  
+  motherboards[brand].forEach(mobo => {
+    const btn = document.createElement('button');
+    btn.className = 'processor-btn';
+    
+    const chipsetClass = getChipsetClass(mobo.chipset);
+    
+    btn.innerHTML = `
+      <div class="motherboard-item">
+        <span class="model-name">${mobo.fullName}</span>
+        <span class="chipset-badge ${chipsetClass}">${mobo.chipset}</span>
+      </div>
+    `;
+    btn.onclick = () => selectMotherboard(btn, mobo);
+    listDiv.appendChild(btn);
+  });
+}
+
+function selectMotherboard(btn, motherboard) {
+  document.querySelectorAll('.processor-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  
+  selectedMotherboard = motherboard;
+  selectedProcessor = null;
+  selectedRAM = null;
+  
+  document.getElementById('ddr4-btn').classList.remove('selected', 'active', 'inactive');
+  document.getElementById('ddr5-btn').classList.remove('selected', 'active', 'inactive');
+  document.getElementById('selected-ram-info').classList.add('hidden');
+  document.getElementById('ram-list').classList.add('hidden');
+  document.getElementById('ram-quantity-selector').classList.add('hidden');
+  
+  document.getElementById('mobo-list').classList.add('hidden');
+  
+  document.getElementById('selected-mobo-name').textContent = motherboard.fullName;
+  document.getElementById('selected-socket').textContent = motherboard.socket;
+  document.getElementById('selected-chipset').textContent = motherboard.chipset;
+  document.getElementById('selected-mobo-info').classList.remove('hidden');
+  
+  document.getElementById('selected-processor-info').classList.add('hidden');
+  document.getElementById('processor-list').innerHTML = '';
+  
+  showSingleSocket(selectedBrand, motherboard.socket);
+  updateTotalPower();
+  updateStepIndicators();
+}
+
+function showSingleSocket(brand, socket) {
+  const socketDiv = document.getElementById('socket-options');
+  socketDiv.innerHTML = '';
+  document.getElementById('processor-list').innerHTML = '';
+  document.getElementById('selected-processor-info').classList.add('hidden');
+
+  const btn = document.createElement('button');
+  btn.className = 'socket-btn selected compatible';
+  btn.textContent = socket;
+  btn.onclick = () => showProcessors(brand, socket, btn);
+  socketDiv.appendChild(btn);
+  
+  showProcessors(brand, socket, btn);
+}
+
+function showProcessors(brand, socket, btnClicked) {
+  if (!selectedMotherboard) {
+    alert('Сначала выберите материнскую плату!');
+    return;
+  }
+  
+  if (selectedMotherboard.socket !== socket) {
+    alert('❌ Этот процессор несовместим с выбранной материнской платой! Нужен сокет ' + selectedMotherboard.socket);
+    return;
+  }
+  
+  document.querySelectorAll('.socket-btn').forEach(b => b.classList.remove('selected'));
+  btnClicked.classList.add('selected');
+
+  const listDiv = document.getElementById('processor-list');
+  listDiv.innerHTML = '';
+
+  processors[brand][socket].forEach(p => {
+    const btn = document.createElement('button');
+    btn.className = 'processor-btn';
+    btn.innerHTML = `
+      <strong>${p.name}</strong><br>
+      Ядра/Потоки: ${p.cores}/${p.threads}<br>
+      Базовая частота: ${p.baseFreq}<br>
+      Частота в бусте: ${p.boostFreq}<br>
+      TDP: ${p.tdw}<br>
+      Графика: ${p.gpu}
+    `;
+    btn.onclick = () => selectProcessor(btn, p);
+    listDiv.appendChild(btn);
+  });
+}
+
+function selectProcessor(btn, processor) {
+  document.querySelectorAll('.processor-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  
+  selectedProcessor = processor;
+  selectedRAM = null;
+  selectedCooler = null;
+  
+  document.getElementById('selected-processor-name').textContent = processor.name;
+  document.getElementById('processor-details').innerHTML = `
+    Ядра/Потоки: ${processor.cores}/${processor.threads}<br>
+    Базовая частота: ${processor.baseFreq}<br>
+    Частота в бусте: ${processor.boostFreq}<br>
+    Память: ${processor.memory}<br>
+    TDP: ${processor.tdw}<br>
+    Встроенная графика: ${processor.gpu}
+  `;
+  
+  document.getElementById('selected-processor-info').classList.remove('hidden');
+  
+  updateRAMButtons(processor.memoryType);
+  updateCoolerTypeButtons();
+  
+  document.getElementById('selected-ram-info').classList.add('hidden');
+  document.getElementById('ram-list').classList.add('hidden');
+  document.getElementById('ram-quantity-selector').classList.add('hidden');
+  document.getElementById('ddr4-btn').classList.remove('selected');
+  document.getElementById('ddr5-btn').classList.remove('selected');
+  
+  document.getElementById('selected-cooler-info').classList.add('hidden');
+  
+  updateTotalPower();
+  updateStepIndicators();
+}
+
+// Показ кулеров: башенные всегда доступны
+function showCoolers(type) {
+  // Проверяем, доступен ли этот тип кулера
+  if (type === 'topflow' && selectedProcessor && selectedProcessor.tdwNum > 65) {
+    alert('❌ Топ-флоу кулеры не подходят для процессоров с TDP больше 65W');
+    return;
+  }
+  
+  // Обновляем выделение кнопок
+  document.querySelectorAll('#cooler-type-options .option-btn').forEach(b => b.classList.remove('selected'));
+  event.target.classList.add('selected');
+  
+  const listDiv = document.getElementById('cooler-list');
+  listDiv.innerHTML = '';
+  listDiv.classList.remove('hidden');
+  
+  document.getElementById('selected-cooler-info').classList.add('hidden');
+  
+  // Для башенных кулеров не проверяем TDP
+  coolers[type].forEach(cooler => {
+    const btn = document.createElement('button');
+    btn.className = 'cooler-btn';
+    
+    // Для топ-флоу проверяем TDP
+    if (type === 'topflow' && selectedProcessor) {
+      const processorTdp = selectedProcessor.tdwNum || 0;
+      if (cooler.maxTdp && cooler.maxTdp < processorTdp) {
+        btn.classList.add('disabled');
+        btn.onclick = null;
+      } else {
+        btn.onclick = () => selectCooler(btn, cooler);
+      }
+    } else {
+      // Башенные кулеры всегда кликабельны
+      btn.onclick = () => selectCooler(btn, cooler);
+    }
+    
+    btn.innerHTML = `
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px;">
+        <span class="cooler-name">${cooler.name}</span>
+      </div>
+      <div class="cooler-specs">
+        🔧 Трубок: ${cooler.pipes}<br>
+        🌪️ Вентилятор: ${cooler.fan}<br>
+        ⚡ Обороты: ${cooler.rpm}<br>
+        🔥 TDP: ${cooler.tdp}<br>
+        🔌 Сокеты: ${cooler.sockets}
+      </div>
+    `;
+    
+    listDiv.appendChild(btn);
+  });
+}
+
+function selectCooler(btn, cooler) {
+  document.querySelectorAll('.cooler-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  
+  selectedCooler = cooler;
+  
+  document.getElementById('selected-cooler-name').textContent = cooler.name;
+  document.getElementById('cooler-details').innerHTML = `
+    Название: ${cooler.name}<br>
+    Тепловых трубок: ${cooler.pipes}<br>
+    Вентилятор: ${cooler.fan}<br>
+    Обороты: ${cooler.rpm}<br>
+    Макс. TDP: ${cooler.tdp}<br>
+    Поддерживаемые сокеты: ${cooler.sockets}
+  `;
+  
+  document.getElementById('selected-cooler-info').classList.remove('hidden');
+  updateTotalPower();
+  updateStepIndicators();
+}
+
+function showAllNvidiaGPUs(btnClicked) {
+  document.querySelectorAll('#gpu-section .option-btn').forEach(b => b.classList.remove('selected'));
+  btnClicked.classList.add('selected');
+  
+  const listDiv = document.getElementById('gpu-list');
+  listDiv.innerHTML = '';
+  listDiv.classList.remove('hidden');
+  document.getElementById('selected-gpu-info').classList.add('hidden');
+  
+  renderGPUList(nvidiaGPUs);
+}
+
+function showAllAmdGPUs(btnClicked) {
+  document.querySelectorAll('#gpu-section .option-btn').forEach(b => b.classList.remove('selected'));
+  btnClicked.classList.add('selected');
+  
+  const listDiv = document.getElementById('gpu-list');
+  listDiv.innerHTML = '';
+  listDiv.classList.remove('hidden');
+  document.getElementById('selected-gpu-info').classList.add('hidden');
+  
+  renderGPUList(amdGPUs);
+}
+
+function renderGPUList(gpuArray) {
+  const listDiv = document.getElementById('gpu-list');
+  listDiv.innerHTML = '';
+  
+  gpuArray.forEach(gpu => {
+    const btn = document.createElement('button');
+    btn.className = 'gpu-btn';
+    btn.innerHTML = `
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+          <span class="gpu-name">${gpu.name}</span>
+      </div>
+      <div class="gpu-specs-compact">
+          <span class="gpu-icon">💾 ${gpu.memory}</span>
+          <span class="gpu-icon">⚡ ${gpu.tdp}</span>
+      </div>
+    `;
+    btn.onclick = () => selectGPU(btn, gpu);
+    listDiv.appendChild(btn);
+  });
+}
+
+function selectGPU(btn, gpu) {
+  document.querySelectorAll('.gpu-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  
+  selectedGPU = gpu;
+  
+  document.getElementById('selected-gpu-name').textContent = gpu.name;
+  document.getElementById('gpu-details').innerHTML = `
+    Название: ${gpu.name}<br>
+    💾 Память: ${gpu.memory}<br>
+    ⚡ Потребление: ${gpu.tdp}
+  `;
+  
+  document.getElementById('selected-gpu-info').classList.remove('hidden');
+  updateTotalPower();
+  updateStepIndicators();
+}
+
+function getChipsetClass(chipset) {
+  if (chipset.startsWith('B')) return 'chipset-b';
+  if (chipset.startsWith('X') || chipset.startsWith('Z')) return 'chipset-x';
+  if (chipset.startsWith('A')) return 'chipset-a';
+  return '';
+}
+
+function resetCurrentStep(step) {
+  if (step === 1) {
+    selectedMotherboard = null;
+    selectedProcessor = null;
+    selectedRAM = null;
+    selectedStorage = null;
+    selectedCooler = null;
+    selectedGPU = null;
+    selectedCaseFan = null;
+    
+    document.getElementById('selected-mobo-info').classList.add('hidden');
+    document.getElementById('mobo-list').classList.remove('hidden');
+    
+    currentStep = 1;
+    goToStep(1);
+  } else if (step === 2) {
+    selectedProcessor = null;
+    selectedRAM = null;
+    selectedCooler = null;
+    document.getElementById('selected-processor-info').classList.add('hidden');
+    document.getElementById('processor-list').classList.remove('hidden');
+    document.getElementById('selected-cooler-info').classList.add('hidden');
+  } else if (step === 3) {
+    selectedGPU = null;
+    document.getElementById('selected-gpu-info').classList.add('hidden');
+    document.getElementById('gpu-list').classList.remove('hidden');
+  } else if (step === 4) {
+    selectedCooler = null;
+    document.getElementById('selected-cooler-info').classList.add('hidden');
+    document.getElementById('cooler-list').classList.remove('hidden');
+  } else if (step === 5) {
+    selectedRAM = null;
+    document.getElementById('selected-ram-info').classList.add('hidden');
+    document.getElementById('ram-list').classList.remove('hidden');
+  } else if (step === 6) {
+    selectedStorage = null;
+    document.getElementById('selected-storage-info').classList.add('hidden');
+    document.getElementById('storage-list').classList.remove('hidden');
+  } else if (step === 7) {
+    selectedCaseFan = null;
+    document.getElementById('selected-case-fan-info').classList.add('hidden');
+    document.getElementById('case-fan-list').classList.remove('hidden');
+  }
+  
+  updateTotalPower();
+  updateStepIndicators();
+}
+
+window.onload = function() {
+  initTheme(); // Инициализация темы
+  
+  document.getElementById('selected-mobo-info').classList.add('hidden');
+  document.getElementById('selected-processor-info').classList.add('hidden');
+  document.getElementById('selected-gpu-info').classList.add('hidden');
+  document.getElementById('selected-cooler-info').classList.add('hidden');
+  document.getElementById('selected-ram-info').classList.add('hidden');
+  document.getElementById('selected-storage-info').classList.add('hidden');
+  document.getElementById('selected-case-fan-info').classList.add('hidden');
+  document.getElementById('ram-list').classList.add('hidden');
+  document.getElementById('storage-list').classList.add('hidden');
+  document.getElementById('case-fan-list').classList.add('hidden');
+  document.getElementById('ram-quantity-selector').classList.add('hidden');
+  
+  updateCoolerTypeButtons();
+  updateTotalPower();
+  updateStepIndicators();
+};
+</script>
+
+</body>
+</html>
